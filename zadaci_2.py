@@ -73,7 +73,7 @@ async def main():
         rezultati = await asyncio.gather(*korutine)
 
     # broj_zahtjeva, cinjenica, duljina
-    broj, cinjenica, duljina = max(rezultati, key=lambda r: r[2])
+    broj, cinjenica, duljina = max(rezultati, key=lambda r: r[2]) # vraca najveci element liste
 
     print("\nNajdulja činjenica:")
     print(cinjenica)
@@ -154,7 +154,7 @@ najvise = 0     # najveća vrijednost
 
 
 async def obradi_zahtjev(broj_zahtjeva, semafor):
-    global aktivni, najvise
+    global aktivni, najvise  # promijenjena varijabla izvan funkcije
 
     async with semafor:
         aktivni += 1
@@ -183,7 +183,7 @@ async def main():
         await asyncio.gather(*[obradi_zahtjev(i, semafor) for i in range(1, 9)])
 
         trajanje = time.perf_counter() - start
-        procjena = math.ceil(8 / ogranicenje) * 1
+        procjena = math.ceil(8 / ogranicenje) * 1  # Zaokružuje broj naviše: math.ceil(8 / 3) je math.ceil(2.67), odnosno 3
 
         print(f"Najveći broj aktivnih zahtjeva: {najvise}")
         print(f"Ukupno trajanje: {trajanje:.2f} s (procjena: {procjena} s)")
@@ -225,7 +225,7 @@ async def dohvati_s_ponavljanjem():
         except asyncio.TimeoutError:
             print(f"Pokušaj {pokusaj}: isteklo vrijeme")
 
-            if pokusaj < max_pokusaja:  # nakon zadnjeg pokušaja ne čekamo
+            if pokusaj < max_pokusaja:  # nakon zadnjeg pokušaja se ne čeka
                 print(f"Čekam {odgoda} s prije sljedećeg pokušaja")
                 await asyncio.sleep(odgoda)
                 odgoda *= 2
@@ -280,7 +280,6 @@ async def simulirani_dohvat(klijent, broj_zahtjeva):
     return f"Simulirana činjenica {broj_zahtjeva}"
 
 
-# za stvarni API zamijeni s: dohvat = dohvati_cinjenicu
 dohvat = simulirani_dohvat
 
 
@@ -292,7 +291,7 @@ async def dohvati_s_ponavljanjem(klijent, broj_zahtjeva, semafor):
     for pokusaj in range(1, max_pokusaja + 1):
         try:
             async with semafor:  # svaki pokušaj mora dobiti mjesto
-                # 2 s se mjeri tek od dobivanja mjesta
+                # 2s se mjeri tek od dobivanja mjesta
                 cinjenica = await asyncio.wait_for(
                     dohvat(klijent, broj_zahtjeva), timeout=2
                 )
@@ -306,7 +305,7 @@ async def dohvati_s_ponavljanjem(klijent, broj_zahtjeva, semafor):
         except aiohttp.ClientError as e:
             return broj_zahtjeva, pokusaj, None, f"mrežna greška: {e}"
 
-        # ovdje smo izvan "async with", pa je mjesto već oslobođeno
+        # izvan "async with", pa je mjesto već oslobođeno
         if pokusaj < max_pokusaja:
             await asyncio.sleep(odgoda)
             odgoda *= 2
